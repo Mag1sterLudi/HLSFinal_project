@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: iot
+  labels:
+    grafana_dashboard: "1"
+data:
+  overview.json: |-
+    {
+      "uid": "iot-overview",
+      "title": "IoT service overview",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "10s",
+      "time": {"from": "now-30m", "to": "now"},
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "Accepted requests, RPS",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+          "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+          "targets": [{"refId": "A", "expr": "sum(rate(iot_ingest_requests_total[1m]))"}]
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "Ingest latency p95",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+          "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+          "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum(rate(iot_http_request_duration_seconds_bucket{endpoint=\"ingest\"}[5m])) by (le))"}]
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "Processing errors per minute",
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8},
+          "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+          "targets": [{"refId": "A", "expr": "sum(rate(iot_errors_total[1m])) * 60"}]
+        }
+      ]
+    }
+  analytics.json: |-
+    {
+      "uid": "iot-analytics",
+      "title": "IoT rolling analytics",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "10s",
+      "time": {"from": "now-30m", "to": "now"},
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "Current and rolling RPS",
+          "gridPos": {"h": 9, "w": 24, "x": 0, "y": 0},
+          "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+          "targets": [
+            {"refId": "A", "expr": "iot_current_rps", "legendFormat": "current"},
+            {"refId": "B", "expr": "iot_rolling_rps", "legendFormat": "rolling average (50)"}
+          ]
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "Anomalies per minute",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 9},
+          "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+          "targets": [{"refId": "A", "expr": "sum(rate(iot_anomalies_total[1m])) * 60"}]
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "Anomaly ratio",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 9},
+          "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []},
+          "targets": [{"refId": "A", "expr": "iot_anomaly_rate"}]
+        }
+      ]
+    }

@@ -1,0 +1,11 @@
+.DS_Store
+.idea/
+.venv/
+artifacts/
+working files/
+yaml-manifests/
+__pycache__/
+*.py[cod]
+~$*
+synthetic.csv
+*.out

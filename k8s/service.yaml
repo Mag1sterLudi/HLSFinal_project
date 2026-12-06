@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-service
+  namespace: iot
+spec:
+  selector:
+    app: go-service
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

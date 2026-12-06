@@ -1,0 +1,33 @@
+server:
+  global:
+    scrape_interval: 15s
+  persistentVolume:
+    enabled: false
+
+alertmanager:
+  enabled: true
+  persistentVolume:
+    enabled: false
+  config:
+    route:
+      receiver: default
+      group_by: [alertname]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 30m
+    receivers:
+      - name: default
+
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: iot-analytics
+        rules:
+          - alert: HighAnomalyRate
+            expr: sum(rate(iot_anomalies_total[1m])) * 60 > 5
+            for: 1m
+            labels:
+              severity: warning
+            annotations:
+              summary: More than 5 IoT anomalies per minute
+              description: The service has exceeded the anomaly threshold for one minute.
